@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: {
     serverActions: {
-      bodySizeLimit: "100mb"
+      // Leave headroom for multipart/form-data boundaries and headers around
+      // the actual file. The application still enforces a 100 MB file limit.
+      bodySizeLimit: "110mb"
     }
   }
 };

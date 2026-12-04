@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { hashWebhookPayload, isValidFlutterwaveWebhookHash, verifyAndApplyFlutterwavePayment } from "@/lib/billing/flutterwave";
+import { verifyAndApplyFlutterwavePayment } from "@/lib/billing/flutterwave";
+import { hashWebhookPayload, isValidFlutterwaveWebhookHash } from "@/lib/billing/flutterwave-utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

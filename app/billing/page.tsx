@@ -47,7 +47,7 @@ export default async function BillingPage() {
           </div>)}
         </div>}
       </div>
-      <p className="billing-footnote">Payments are confirmed by ClipFlow's server before paid features are enabled. Card and mobile-money options depend on the payment methods activated for the merchant account.</p>
+      <p className="billing-footnote">Payments are confirmed by ClipFlow&apos;s server before paid features are enabled. Card and mobile-money options depend on the payment methods activated for the merchant account.</p>
     </section>
   </main>;
 }

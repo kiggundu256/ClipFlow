@@ -83,5 +83,5 @@ export async function POST(request: NextRequest) {
     },
     include: postInclude
   });
-  return NextResponse.json({ post }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ post: { ...post, mediaAsset: post.mediaAsset ? { ...post.mediaAsset, sizeBytes: post.mediaAsset.sizeBytes.toString() } : null } }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

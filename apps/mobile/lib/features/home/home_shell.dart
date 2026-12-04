@@ -147,11 +147,12 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 class _Dashboard extends StatelessWidget {
-  const _Dashboard({required this.name, required this.creator, required this.workspaceId, required this.refreshKey});
+  const _Dashboard({required this.name, required this.creator, required this.workspaceId, required this.refreshKey, required this.onRetry});
   final String name;
   final CreatorRepository creator;
   final String workspaceId;
   final int refreshKey;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {

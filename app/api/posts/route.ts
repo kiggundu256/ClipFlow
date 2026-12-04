@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     orderBy: [{ scheduledAt: "asc" }, { createdAt: "desc" }],
     take: 100
   });
-  return NextResponse.json({ posts }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ posts: posts.map((post) => ({ ...post, mediaAsset: post.mediaAsset ? { ...post.mediaAsset, sizeBytes: post.mediaAsset.sizeBytes.toString() } : null })) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {

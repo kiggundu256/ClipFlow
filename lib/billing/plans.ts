@@ -19,9 +19,10 @@ export function getConfiguredPlanPrice(plan: string, interval: string, env: Read
   const typedPlan = plan as BillingPlan;
   const typedInterval = interval as BillingInterval;
   const amount = env[PRICE_ENV[typedPlan][typedInterval]]?.trim();
-  if (!amount || !/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return null;
   const currency = (env.FLW_CURRENCY || "").trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) return null;
+  const amountPattern = currency === "UGX" ? /^\d+$/ : /^\d+(?:\.\d{1,2})?$/;
+  if (!amount || !amountPattern.test(amount) || Number(amount) <= 0) return null;
   const paymentPlanId = env[PAYMENT_PLAN_ENV[typedPlan][typedInterval]]?.trim();
   return { plan: typedPlan, interval: typedInterval, amount: currency === "UGX" ? String(Number(amount)) : Number(amount).toFixed(2), currency, ...(paymentPlanId ? { paymentPlanId } : {}) };
 }

@@ -51,9 +51,9 @@ class _HomeShellState extends State<HomeShell> {
   Future<void> _loadProfile() async {
     try {
       final profile = await widget.repository.currentUser();
-      if (mounted) setState(() { => _profile = profile); }
+      if (mounted) { setState(() { _profile = profile; }); }
     } catch (_) {
-      if (mounted) setState(() { => _profile = null); }
+      if (mounted) { setState(() { _profile = null; }); }
     }
   }
 

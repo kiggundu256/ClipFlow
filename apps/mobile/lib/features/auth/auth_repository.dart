@@ -6,6 +6,7 @@ class AuthRepository {
   AuthRepository(this._api, this._sessions);
 
   final ApiClient _api;
+  ApiClient get apiClient => _api;
   final SessionStore _sessions;
 
   Future<void> login({required String email, required String password}) async {

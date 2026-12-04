@@ -9,7 +9,10 @@ const plans = [
   { id: "AGENCY", name: "Agency", description: "For teams managing multiple clients and workspaces." }
 ] as const;
 
-export function BillingPlans() {
+type Price = { amount: string; currency: string } | null;
+type Prices = Record<string, Record<"MONTHLY" | "ANNUAL", Price>>;
+
+export function BillingPlans({ prices }: { prices: Prices }) {
   const [interval, setInterval] = useState<"MONTHLY" | "ANNUAL">("MONTHLY");
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -41,14 +44,17 @@ export function BillingPlans() {
       </div>
     </div>
     <div className="billing-plan-grid">
-      {plans.map((plan) => <article className="billing-plan-card" key={plan.id}>
+      {plans.map((plan) => {
+        const price = prices[plan.id]?.[interval] ?? null;
+        return <article className="billing-plan-card" key={plan.id}>
         <span className="billing-label">{interval === "MONTHLY" ? "MONTHLY PLAN" : "ANNUAL PLAN"}</span>
-        <h3>{plan.name}</h3><p>{plan.description}</p>
+        <h3>{plan.name}</h3><div className="billing-price">{price ? price.currency + " " + price.amount : "Price not configured"}<span> / {interval === "MONTHLY" ? "month" : "year"}</span></div><p>{plan.description}</p>
         <ul><li><Check size={14}/> Workspace-based subscription</li><li><Check size={14}/> Shared web and mobile access</li><li><Check size={14}/> Secure hosted checkout</li></ul>
-        <button type="button" disabled={loading !== null} onClick={() => void startCheckout(plan.id)}>
+        <button type="button" disabled={loading !== null || !price} onClick={() => void startCheckout(plan.id)}>
           {loading === plan.id ? <><LoaderCircle size={15} className="spin"/> Preparing checkout</> : <>Continue to payment <ArrowUpRight size={15}/></>}
         </button>
-      </article>)}
+      </article>;
+      })}
     </div>
     {error && <p className="billing-error" role="alert">{error}</p>}
     <p className="billing-footnote">Plan prices are configured by the ClipFlow team and are not accepted from the browser. Checkout remains unavailable until the payment gateway is configured.</p>

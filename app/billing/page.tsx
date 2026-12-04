@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, CreditCard } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getConfiguredPlanPrice } from "@/lib/billing/plans";
 import { BillingPlans } from "./billing-plans";
 
 export const dynamic = "force-dynamic";
 
-export default async function BillingPage() {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ payment?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const membership = user.memberships[0];
@@ -24,6 +25,13 @@ export default async function BillingPage() {
   ]);
 
   const canManage = ["OWNER", "ADMIN"].includes(membership.role);
+  const params = await searchParams;
+  const planCodes = ["CREATOR", "PRO_CREATOR", "AGENCY"] as const;
+  const intervals = ["MONTHLY", "ANNUAL"] as const;
+  const prices = Object.fromEntries(planCodes.map((plan) => [plan, Object.fromEntries(intervals.map((interval) => {
+    const configured = getConfiguredPlanPrice(plan, interval);
+    return [interval, configured ? { amount: configured.amount, currency: configured.currency } : null];
+  }))]));
   return <main className="billing-page">
     <header className="billing-top"><Link href="/"><ArrowLeft size={16}/> Back to workspace</Link><span>CLIPFLOW / BILLING</span></header>
     <section className="billing-content">
@@ -36,7 +44,10 @@ export default async function BillingPage() {
         </div>
         <div className="billing-status"><CreditCard size={18}/>{subscription?.billingInterval || "No paid billing interval"}</div>
       </article>
-      {canManage ? <BillingPlans /> : <p className="billing-message">Only workspace owners and admins can change the subscription.</p>}
+      {params.payment === "success" ? <p className="billing-message success">Payment verified. Your subscription is active.</p> : null}
+      {params.payment === "pending" ? <p className="billing-message">Payment received but verification is still pending. Refresh this page shortly.</p> : null}
+      {params.payment === "unverified" ? <p className="billing-message">We could not verify that payment. Your plan has not been upgraded.</p> : null}
+      {canManage ? <BillingPlans prices={prices} /> : <p className="billing-message">Only workspace owners and admins can change the subscription.</p>}
       <div className="billing-history">
         <h2>Payment history</h2>
         {payments.length === 0 ? <p>No payments have been recorded yet.</p> : <div className="billing-table">

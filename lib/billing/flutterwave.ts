@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { hashWebhookPayload, isValidFlutterwaveWebhookHash } from "@/lib/billing/flutterwave-utils";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { addBillingPeriod, type BillingInterval } from "@/lib/billing/plans";
@@ -11,16 +11,6 @@ function secretKey() {
   const key = process.env.FLW_SECRET_KEY;
   if (!key) throw new Error("Flutterwave secret key is not configured");
   return key;
-}
-
-export function isValidFlutterwaveWebhookHash(received: string | null, expected: string | undefined) {
-  if (!received || !expected) return false;
-  const a = Buffer.from(received);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-export function hashWebhookPayload(rawBody: string) {
-  return createHash("sha256").update(rawBody).digest("hex");
 }
 
 export async function createFlutterwaveCheckout(input: {

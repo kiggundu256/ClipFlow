@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hashWebhookPayload, isValidFlutterwaveWebhookHash } from "@/lib/billing/flutterwave";
+import { hashWebhookPayload, isValidFlutterwaveWebhookHash } from "@/lib/billing/flutterwave-utils";
 
 test("validates Flutterwave v3 webhook secret hashes", () => {
   assert.equal(isValidFlutterwaveWebhookHash("shared-secret", "shared-secret"), true);

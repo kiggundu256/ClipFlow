@@ -49,6 +49,18 @@ enum SubscriptionStatus {
   CANCELED
 }
 
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
 model User {
   id              String       @id @default(cuid())
   email           String       @unique
@@ -216,9 +228,50 @@ model Subscription {
   plan                   String             @default("FREE")
   status                 SubscriptionStatus @default(INCOMPLETE)
   currentPeriodEnd       DateTime?
+  billingInterval        BillingInterval?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  gracePeriodEndsAt      DateTime?
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
   workspace              Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  payments               Payment[]
+}
+
+model Payment {
+  id                    String         @id @default(cuid())
+  workspaceId           String
+  subscriptionId        String?
+  provider              String
+  transactionRef        String         @unique
+  providerTransactionId String?        @unique
+  plan                  String
+  billingInterval       BillingInterval
+  amount                Decimal        @db.Decimal(12, 2)
+  currency              String         @db.VarChar(3)
+  status                PaymentStatus  @default(PENDING)
+  checkoutUrl           String?
+  paidAt                DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  workspace             Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  subscription          Subscription?  @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  webhookEvents         PaymentWebhookEvent[]
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, status])
+}
+
+model PaymentWebhookEvent {
+  id             String    @id @default(cuid())
+  provider       String
+  providerEventId String   @unique
+  eventType      String
+  transactionRef String?
+  payloadHash    String
+  processedAt    DateTime?
+  receivedAt     DateTime  @default(now())
+  paymentId      String?
+  payment        Payment?  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  @@index([provider, transactionRef])
 }
 
 model UsageRecord {

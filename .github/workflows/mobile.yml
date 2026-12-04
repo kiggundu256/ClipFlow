@@ -1,0 +1,59 @@
+name: ClipFlow Mobile CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/mobile.yml"
+  push:
+    branches: [main, feature/mobile-app-foundation]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/mobile.yml"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.4"
+          channel: stable
+          cache: true
+      - name: Generate native Android and iOS project folders
+        run: flutter create --platforms=android,ios --org com.infinitechnologies --project-name clipflow_mobile --no-pub .
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build Android debug APK
+        run: flutter build apk --debug --dart-define=CLIPFLOW_API_URL=https://staging.clipflow.app
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.4"
+          channel: stable
+          cache: true
+      - name: Generate native Android and iOS project folders
+        run: flutter create --platforms=android,ios --org com.infinitechnologies --project-name clipflow_mobile --no-pub .
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build iOS simulator app without signing
+        run: flutter build ios --simulator --no-codesign --debug --dart-define=CLIPFLOW_API_URL=https://staging.clipflow.app

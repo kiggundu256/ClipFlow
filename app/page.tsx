@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Film, Instagram, LayoutDashboard, Plus, Settings2, ShieldCheck, Sparkles, Users, Video } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, CreditCard, Film, Instagram, LayoutDashboard, Plus, Settings2, ShieldCheck, Sparkles, Users, Video } from "lucide-react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
@@ -52,7 +52,7 @@ export default async function Home() {
         <Link className="nav-item" href="/channels"><Users size={18}/> Social accounts</Link>
       </nav>
       <div className="nav-label second">MANAGE</div>
-      <nav><Link className="nav-item" href="/assistant"><Sparkles size={18}/> AI assistant <span className="soon">Soon</span></Link><Link className="nav-item" href="/settings"><Settings2 size={18}/> Settings</Link></nav>
+      <nav><Link className="nav-item" href="/assistant"><Sparkles size={18}/> AI assistant <span className="soon">Soon</span></Link><Link className="nav-item" href="/billing"><CreditCard size={18}/> Plan & billing</Link><Link className="nav-item" href="/settings"><Settings2 size={18}/> Settings</Link></nav>
       <div className="sidebar-bottom">
         <div className="plan-card"><div className="plan-icon"><ShieldCheck size={17}/></div><b>Your creator space</b><p>Your workspace is private to you and the people you invite.</p><Link href="/settings">Workspace settings <ArrowUpRight size={13}/></Link></div>
         <div className="profile"><div className="profile-avatar">{firstName.charAt(0).toUpperCase()}</div><div><b>{user.name || user.email}</b><small>{user.email}</small></div><form action={logout}><button className="logout-button" type="submit">Sign out</button></form></div>

@@ -47,9 +47,15 @@ export async function verifyFlutterwaveTransaction(transactionId: string): Promi
 
 export async function verifyAndApplyFlutterwavePayment(transactionId: string, expectedReference?: string) {
   const verified = await verifyFlutterwaveTransaction(transactionId);
-  if (verified.status !== "successful" || (expectedReference && verified.tx_ref !== expectedReference)) return false;
+  if (expectedReference && verified.tx_ref !== expectedReference) return false;
   const payment = await prisma.payment.findUnique({ where: { transactionRef: verified.tx_ref } });
   if (!payment || payment.provider !== "FLUTTERWAVE") return false;
+  if (verified.status !== "successful") {
+    if (["failed", "cancelled"].includes(verified.status) && payment.status === "PENDING") {
+      await prisma.payment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "FAILED" } });
+    }
+    return false;
+  }
   if (payment.status === "SUCCEEDED") return payment.providerTransactionId === String(verified.id);
   if (payment.status !== "PENDING" || payment.currency !== verified.currency.toUpperCase()) return false;
   let verifiedAmount: Prisma.Decimal;

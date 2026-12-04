@@ -14,7 +14,7 @@ const PAYMENT_PLAN_ENV: Record<BillingPlan, Record<BillingInterval, string>> = {
   AGENCY: { MONTHLY: "FLW_AGENCY_MONTHLY_PAYMENT_PLAN_ID", ANNUAL: "FLW_AGENCY_ANNUAL_PAYMENT_PLAN_ID" }
 };
 
-export function getConfiguredPlanPrice(plan: string, interval: string, env: NodeJS.ProcessEnv = process.env): PlanPrice | null {
+export function getConfiguredPlanPrice(plan: string, interval: string, env: Readonly<Record<string, string | undefined>> = process.env): PlanPrice | null {
   if (!Object.hasOwn(PRICE_ENV, plan) || (interval !== "MONTHLY" && interval !== "ANNUAL")) return null;
   const typedPlan = plan as BillingPlan;
   const typedInterval = interval as BillingInterval;

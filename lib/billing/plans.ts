@@ -23,7 +23,7 @@ export function getConfiguredPlanPrice(plan: string, interval: string, env: Read
   const currency = (env.FLW_CURRENCY || "").trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) return null;
   const paymentPlanId = env[PAYMENT_PLAN_ENV[typedPlan][typedInterval]]?.trim();
-  return { plan: typedPlan, interval: typedInterval, amount: Number(amount).toFixed(2), currency, ...(paymentPlanId ? { paymentPlanId } : {}) };
+  return { plan: typedPlan, interval: typedInterval, amount: currency === "UGX" ? String(Number(amount)) : Number(amount).toFixed(2), currency, ...(paymentPlanId ? { paymentPlanId } : {}) };
 }
 
 export function addBillingPeriod(start: Date, interval: BillingInterval): Date {

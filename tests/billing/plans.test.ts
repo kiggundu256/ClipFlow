@@ -7,7 +7,7 @@ test("requires server-configured prices and a valid currency", () => {
   assert.deepEqual(getConfiguredPlanPrice("CREATOR", "MONTHLY", { FLW_CREATOR_MONTHLY_AMOUNT: "5", FLW_CURRENCY: "USD" }),
     { plan: "CREATOR", interval: "MONTHLY", amount: "5.00", currency: "USD" });
 });
-test("rejects invalid prices and unknown plans", () => {
+test("keeps UGX amounts as whole shillings", () => {\n  assert.deepEqual(getConfiguredPlanPrice("CREATOR", "MONTHLY", { FLW_CREATOR_MONTHLY_AMOUNT: "15000", FLW_CURRENCY: "UGX" }),\n    { plan: "CREATOR", interval: "MONTHLY", amount: "15000", currency: "UGX" });\n  assert.equal(getConfiguredPlanPrice("CREATOR", "MONTHLY", { FLW_CREATOR_MONTHLY_AMOUNT: "15000.50", FLW_CURRENCY: "UGX" }), null);\n});\ntest("rejects invalid prices and unknown plans", () => {
   assert.equal(getConfiguredPlanPrice("CREATOR", "MONTHLY", { FLW_CREATOR_MONTHLY_AMOUNT: "-5", FLW_CURRENCY: "USD" }), null);
   assert.equal(getConfiguredPlanPrice("UNKNOWN", "MONTHLY", { FLW_CURRENCY: "USD" }), null);
 });

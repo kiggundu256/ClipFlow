@@ -26,12 +26,20 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
   const canManage = ["OWNER", "ADMIN"].includes(membership.role);
   const params = await searchParams;
-  const planCodes = ["CREATOR", "PRO_CREATOR", "AGENCY"] as const;
-  const intervals = ["MONTHLY", "ANNUAL"] as const;
-  const prices = Object.fromEntries(planCodes.map((plan) => [plan, Object.fromEntries(intervals.map((interval) => {
-    const configured = getConfiguredPlanPrice(plan, interval);
-    return [interval, configured ? { amount: configured.amount, currency: configured.currency } : null];
-  }))]));
+  const prices = {
+    CREATOR: {
+      MONTHLY: getConfiguredPlanPrice("CREATOR", "MONTHLY"),
+      ANNUAL: getConfiguredPlanPrice("CREATOR", "ANNUAL")
+    },
+    PRO_CREATOR: {
+      MONTHLY: getConfiguredPlanPrice("PRO_CREATOR", "MONTHLY"),
+      ANNUAL: getConfiguredPlanPrice("PRO_CREATOR", "ANNUAL")
+    },
+    AGENCY: {
+      MONTHLY: getConfiguredPlanPrice("AGENCY", "MONTHLY"),
+      ANNUAL: getConfiguredPlanPrice("AGENCY", "ANNUAL")
+    }
+  };
   return <main className="billing-page">
     <header className="billing-top"><Link href="/"><ArrowLeft size={16}/> Back to workspace</Link><span>CLIPFLOW / BILLING</span></header>
     <section className="billing-content">

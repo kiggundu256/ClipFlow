@@ -37,6 +37,12 @@ jobs:
       - run: flutter test
       - name: Build Android debug APK
         run: flutter build apk --debug --dart-define=CLIPFLOW_API_URL=https://staging.clipflow.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clipflow-android-debug-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
   ios:
     runs-on: macos-latest
@@ -58,3 +64,9 @@ jobs:
       - run: flutter test
       - name: Build iOS simulator app without signing
         run: flutter build ios --simulator --no-codesign --debug --dart-define=CLIPFLOW_API_URL=https://staging.clipflow.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clipflow-ios-simulator-app
+          path: apps/mobile/build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
+          retention-days: 14

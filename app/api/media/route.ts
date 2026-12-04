@@ -18,5 +18,5 @@ export async function GET(request: NextRequest) {
     orderBy: { createdAt: "desc" },
     take: 100
   });
-  return NextResponse.json({ assets }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ assets: assets.map((asset) => ({ ...asset, sizeBytes: asset.sizeBytes.toString() })) }, { headers: { "Cache-Control": "no-store" } });
 }

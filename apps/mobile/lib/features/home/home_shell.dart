@@ -51,24 +51,24 @@ class _HomeShellState extends State<HomeShell> {
   Future<void> _loadProfile() async {
     try {
       final profile = await widget.repository.currentUser();
-      if (mounted) setState(() => _profile = profile);
+      if (mounted) setState(() { => _profile = profile); }
     } catch (_) {
-      if (mounted) setState(() => _profile = null);
+      if (mounted) setState(() { => _profile = null); }
     }
   }
 
   Future<void> _signOut() async {
-    if (_signingOut) return;
+    if (_signingOut) { return; }
     setState(() => _signingOut = true);
     await widget.repository.logout();
-    if (mounted) widget.onSignedOut();
+    if (mounted) { widget.onSignedOut(); }
   }
 
   void _refresh() => setState(() => _refreshKey++);
 
   Future<void> _createDraft() async {
     final workspaceId = _workspaceId;
-    if (workspaceId == null) return;
+    if (workspaceId == null) { return; }
     final controller = TextEditingController();
     final caption = await showDialog<String>(
       context: context,
@@ -91,14 +91,14 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
     controller.dispose();
-    if (caption == null || caption.isEmpty || !mounted) return;
+    if (caption == null || caption.isEmpty || !mounted) { return; }
     try {
       await _creator.createDraft(workspaceId, caption);
-      if (!mounted) return;
+      if (!mounted) { return; }
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft saved')));
     } on DioException catch (error) {
-      if (!mounted) return;
+      if (!mounted) { return; }
       final body = error.response?.data;
       final message = body is Map && body['error'] is String ? body['error'] as String : 'Could not save the draft';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -160,8 +160,8 @@ class _Dashboard extends StatelessWidget {
       key: ValueKey(refreshKey),
       future: Future.wait<Object>([creator.posts(workspaceId), creator.media(workspaceId), creator.channels(workspaceId)]),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return _LoadError(onRetry: onRetry);
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) { return _LoadError(onRetry: onRetry); }
+        if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
         final posts = snapshot.data![0] as List<Map<String, dynamic>>;
         final media = snapshot.data![1] as List<Map<String, dynamic>>;
         final channels = snapshot.data![2] as List<Map<String, dynamic>>;
@@ -207,9 +207,9 @@ class _PostsScreen extends StatelessWidget {
     key: ValueKey(refreshKey),
     future: creator.posts(workspaceId),
     builder: (context, snapshot) {
-      if (snapshot.hasError) return const _EmptyState(title: 'Could not load posts', message: 'Check your connection and refresh.');
-      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-      if (snapshot.data!.isEmpty) return const _EmptyState(title: 'No posts yet', message: 'Create your first draft to start planning content.');
+      if (snapshot.hasError) { return const _EmptyState(title: 'Could not load posts', message: 'Check your connection and refresh.'); }
+      if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
+      if (snapshot.data!.isEmpty) { return const _EmptyState(title: 'No posts yet', message: 'Create your first draft to start planning content.'); }
       return ListView(padding: const EdgeInsets.all(16), children: snapshot.data!.map((post) => _PostTile(post: post)).toList());
     },
   );
@@ -247,9 +247,9 @@ class _MediaScreen extends StatelessWidget {
     key: ValueKey(refreshKey),
     future: creator.media(workspaceId),
     builder: (context, snapshot) {
-      if (snapshot.hasError) return const _EmptyState(title: 'Could not load media', message: 'Check your connection and refresh.');
-      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-      if (snapshot.data!.isEmpty) return const _EmptyState(title: 'Your media library is empty', message: 'Video uploads will appear here when storage is configured.');
+      if (snapshot.hasError) { return const _EmptyState(title: 'Could not load media', message: 'Check your connection and refresh.'); }
+      if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
+      if (snapshot.data!.isEmpty) { return const _EmptyState(title: 'Your media library is empty', message: 'Video uploads will appear here when storage is configured.'); }
       return ListView(padding: const EdgeInsets.all(16), children: snapshot.data!.map((asset) => Card(
         child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.video_file_outlined)),
@@ -272,9 +272,9 @@ class _ChannelsScreen extends StatelessWidget {
     key: ValueKey(refreshKey),
     future: creator.channels(workspaceId),
     builder: (context, snapshot) {
-      if (snapshot.hasError) return const _EmptyState(title: 'Could not load channels', message: 'Check your connection and refresh.');
-      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-      if (snapshot.data!.isEmpty) return const _EmptyState(title: 'No social channels connected', message: 'Connect TikTok, Instagram or YouTube to manage publishing destinations.');
+      if (snapshot.hasError) { return const _EmptyState(title: 'Could not load channels', message: 'Check your connection and refresh.'); }
+      if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
+      if (snapshot.data!.isEmpty) { return const _EmptyState(title: 'No social channels connected', message: 'Connect TikTok, Instagram or YouTube to manage publishing destinations.'); }
       return ListView(padding: const EdgeInsets.all(16), children: snapshot.data!.map((channel) {
         final platform = channel['platform']?.toString() ?? 'SOCIAL';
         final account = channel['username']?.toString() ?? channel['displayName']?.toString() ?? 'Connected account';

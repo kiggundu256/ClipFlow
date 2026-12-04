@@ -127,7 +127,7 @@ class _HomeShellState extends State<HomeShell> {
           : IndexedStack(
               index: _selectedIndex,
               children: [
-                _Dashboard(name: name, creator: _creator, workspaceId: _workspaceId!, refreshKey: _refreshKey),
+                _Dashboard(name: name, creator: _creator, workspaceId: _workspaceId!, refreshKey: _refreshKey, onRetry: _refresh),
                 _PostsScreen(creator: _creator, workspaceId: _workspaceId!, refreshKey: _refreshKey),
                 _MediaScreen(creator: _creator, workspaceId: _workspaceId!, refreshKey: _refreshKey),
                 _ChannelsScreen(creator: _creator, workspaceId: _workspaceId!, refreshKey: _refreshKey),
@@ -159,7 +159,7 @@ class _Dashboard extends StatelessWidget {
       key: ValueKey(refreshKey),
       future: Future.wait<Object>([creator.posts(workspaceId), creator.media(workspaceId), creator.channels(workspaceId)]),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return _LoadError(onRetry: () => (context as Element).markNeedsBuild());
+        if (snapshot.hasError) return _LoadError(onRetry: onRetry);
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
         final posts = snapshot.data![0] as List<Map<String, dynamic>>;
         final media = snapshot.data![1] as List<Map<String, dynamic>>;
